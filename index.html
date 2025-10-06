@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UEBA: Insider Threat Identification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Security Dark Mode (Base: #1f2937, Accent: #3b82f6, Alert: #ef4444) -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; 
+        }
+        .text-accent {
+            color: #3b82f6; 
+        }
+        .bg-card {
+            background-color: #ffffff; 
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; 
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px; 
+            }
+        }
+        .module-card {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .module-card.active {
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.5), 0 4px 6px -2px rgba(59, 130, 246, 0.05);
+            transform: scale(1.03);
+            border-color: #3b82f6;
+        }
+        /* Custom form styling for better look */
+        .input-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.875rem; /* sm */
+            font-weight: 500;
+            color: #1f2937;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #f9fafb;
+            transition: border-color 0.15s ease-in-out;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px #3b82f6;
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+
+    <header class="sticky top-0 z-50 bg-gray-900 text-white shadow-lg">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold flex items-center">
+                <span class="text-3xl mr-2">🛡️</span> UEBA
+            </h1>
+            <div class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#overview" class="hover:text-accent transition duration-150">Overview</a>
+                <a href="#modules" class="hover:text-accent transition duration-150">Solution Flow</a>
+                <a href="#risk-calculator" class="hover:text-accent transition duration-150 font-bold">RISK CALC.</a>
+                <a href="#prototype" class="hover:text-accent transition duration-150">LIVE DEMO</a>
+                <a href="#team" class="hover:text-accent transition duration-150">Team</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="pt-10">
+
+        <section id="overview" class="py-16">
+            <div class="container mx-auto px-6 max-w-7xl">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900">User and Entity Behaviour Analytics (UEBA)</h2>
+                    <p class="mt-3 text-xl text-gray-600 max-w-3xl mx-auto">The solution for internal threat identification by detecting significant deviations from established behavioral baselines.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8 text-center">
+                    <div class="bg-card p-6 rounded-xl shadow-lg border border-gray-200">
+                        <p class="text-5xl font-extrabold text-red-600">90%</p>
+                        <h3 class="text-lg font-semibold mt-3">Threats Go Unseen</h3>
+                        <p class="text-gray-500 text-sm">Traditional tools miss sophisticated insider attacks that mimic normal activity.</p>
+                    </div>
+                    <div class="bg-card p-6 rounded-xl shadow-lg border border-gray-200">
+                        <p class="text-5xl font-extrabold text-accent">ML Driven</p>
+                        <h3 class="text-lg font-semibold mt-3">Rule-Set Independence</h3>
+                        <p class="text-gray-500 text-sm">UEBA uses machine learning, not static rules, to adapt to evolving behavioral patterns.</p>
+                    </div>
+                    <div class="bg-card p-6 rounded-xl shadow-lg border border-gray-200">
+                        <p class="text-5xl font-extrabold text-gray-900">🚀</p>
+                        <h3 class="text-lg font-semibold mt-3">Exponential Scale</h3>
+                        <p class="text-gray-500 text-sm">Automatically manages massive volumes of logs from complex IT environments.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Anomaly Chart (Kept for visual explanation) -->
+        <section id="anomaly" class="py-16 bg-gray-100">
+            <div class="container mx-auto px-6 max-w-7xl">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-3xl font-bold mb-4">Core Mechanism: Spotting the Anomaly</h3>
+                        <p class="text-lg text-gray-700">UEBA establishes a **baseline of normal behavior**. Any significant, statistically sophisticated **deviation** from this baseline triggers an alert, indicating a potential threat.</p>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <button id="normal-btn" class="px-5 py-2 bg-accent text-white font-semibold rounded-full shadow-md hover:bg-blue-700 transition duration-150">Show Normal Baseline</button>
+                            <button id="threat-btn" class="px-5 py-2 bg-gray-700 text-white font-semibold rounded-full shadow-md hover:bg-red-600 transition duration-150">Simulate Insider Threat</button>
+                        </div>
+                    </div>
+                    <div class="bg-card p-6 rounded-xl shadow-2xl">
+                        <h4 class="text-xl font-semibold text-center mb-4">User Activity Score Over Time</h4>
+                        <div class="chart-container">
+                            <canvas id="anomalyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Solution Modules (Required Structure) -->
+        <section id="modules" class="py-16">
+            <div class="container mx-auto px-6 max-w-7xl">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-bold">The Four Required UEBA Modules (SIH25244)</h3>
+                    <p class="mt-3 text-gray-600 max-w-3xl mx-auto">The expected solution comprises four interconnected modules that drive the entire detection pipeline. Click on a step to see its detailed function.</p>
+                </div>
+                
+                <div class="grid md:grid-cols-4 gap-4 mb-8">
+                    <div id="module-collection" class="module-card active p-5 bg-card rounded-lg border-2 border-accent shadow-md text-center">
+                        <p class="text-4xl mb-2">📥</p>
+                        <h4 class="font-bold text-lg">1. Data Collection</h4>
+                        <p class="text-sm text-gray-500">The foundation: gathering raw data.</p>
+                    </div>
+                    <div id="module-normalization" class="module-card p-5 bg-card rounded-lg border-2 border-gray-200 shadow-md text-center">
+                         <p class="text-4xl mb-2">⚙️</p>
+                        <h4 class="font-bold text-lg">2. Data Normalization</h4>
+                        <p class="text-sm text-gray-500">Standardizing for analysis.</p>
+                    </div>
+                    <div id="module-analytics" class="module-card p-5 bg-card rounded-lg border-2 border-gray-200 shadow-md text-center">
+                        <p class="text-4xl mb-2">🧠</p>
+                        <h4 class="font-bold text-lg">3. Data Analytics</h4>
+                        <p class="text-sm text-gray-500">ML models detect anomalies.</p>
+                    </div>
+                    <div id="module-alerting" class="module-card p-5 bg-card rounded-lg border-2 border-gray-200 shadow-md text-center">
+                        <p class="text-4xl mb-2">🚨</p>
+                        <h4 class="font-bold text-lg">4. Anomaly Alerting</h4>
+                        <p class="text-sm text-gray-500">Generating actionable intelligence.</p>
+                    </div>
+                </div>
+
+                <div id="module-detail-panel" class="bg-gray-800 text-white p-8 rounded-xl shadow-xl">
+                    <h4 id="detail-title" class="text-2xl font-bold text-accent mb-3">1. Data Collection</h4>
+                    <p id="detail-description" class="text-gray-300">This module is responsible for ingesting all relevant activity data. Data is continuously streamed from various sources across the IT environment, including system logs, application activity, endpoints, servers, and network devices. This comprehensive collection is necessary to build a complete behavioral profile for every user and entity.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW RISK CALCULATOR SECTION -->
+        <section id="risk-calculator" class="py-16 bg-blue-50">
+            <div class="container mx-auto px-6 max-w-7xl">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-bold text-gray-900">Manual Behavioral Risk Calculator</h3>
+                    <p class="mt-3 text-gray-600 max-w-3xl mx-auto">Simulate an anomaly by adjusting inputs. The combined weighted score shows the resulting risk level.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- INPUT FORM -->
+                    <div class="lg:col-span-2 bg-card p-8 rounded-xl shadow-2xl border border-blue-200">
+                        <h4 class="text-xl font-semibold mb-6 text-gray-800 border-b pb-2">User Activity Profile Inputs</h4>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            
+                            <div class="input-group">
+                                <label for="loginFrequency">Logins per Hour (Baseline ~5)</label>
+                                <input type="number" id="loginFrequency" value="5" min="1" oninput="calculateRisk()">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="offHoursLogin">Off-Hours Login/Access?</label>
+                                <select id="offHoursLogin" onchange="calculateRisk()">
+                                    <option value="0">No (Normal)</option>
+                                    <option value="1">Yes (Anomaly)</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="networkUploadGB">Network Data Upload (GB)</label>
+                                <input type="number" id="networkUploadGB" value="0.2" step="0.1" min="0" oninput="calculateRisk()">
+                            </div>
+
+                            <div class="input-group">
+                                <label for="dataAccessVolume">Files Accessed (Baseline ~50)</label>
+                                <input type="number" id="dataAccessVolume" value="50" min="0" oninput="calculateRisk()">
+                            </div>
+                            
+                            <div class="input-group">
+                                <label for="locationDeviation">Geo-Location Deviation</label>
+                                <select id="locationDeviation" onchange="calculateRisk()">
+                                    <option value="0">None (Normal)</option>
+                                    <option value="1">City Change</option>
+                                    <option value="2">Country Change</option>
+                                    <option value="3">Continent Change</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="memoryUsageDeviation">High Memory/CPU Usage</label>
+                                <select id="memoryUsageDeviation" onchange="calculateRisk()">
+                                    <option value="0">Normal</option>
+                                    <option value="1">High (Spike)</option>
+                                    <option value="2">Extreme (Mining/Mass Proc.)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OUTPUT DISPLAY -->
+                    <div class="bg-gray-800 text-white p-8 rounded-xl shadow-2xl flex flex-col justify-center text-center">
+                        <h4 class="text-xl font-bold mb-4 text-accent">UEBA Risk Verdict</h4>
+                        <p class="text-gray-400 text-sm">Combined Behavioral Risk Score (0-100)</p>
+                        <p id="calc-risk-score" class="text-7xl font-extrabold mt-2 mb-6 text-green-400 transition duration-500">20</p>
+                        
+                        <p class="text-gray-400 text-sm">Anomaly Alert Level</p>
+                        <p id="calc-alert-status" class="text-2xl font-bold p-3 rounded-lg bg-green-700 transition duration-500">LOW</p>
+                        
+                        <p class="text-xs mt-4 text-gray-500">Risk Threshold: High > 75 | Medium > 40</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Live Demo Prototype -->
+        <section id="prototype" class="py-16">
+            <div class="container mx-auto px-6 max-w-7xl">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-bold">Functional Prototype: Data Exfiltration Alert</h3>
+                    <p class="mt-3 text-gray-600 max-w-3xl mx-auto">This demo simulates how the UEBA engine (Module 3) detects an insider threat by analyzing file transfer behavior against a user's normal baseline.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 bg-card p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h4 class="text-xl font-semibold mb-4">User Activity Logs (Last Hour)</h4>
+                        <textarea id="log-display" class="w-full h-40 font-mono text-sm bg-gray-50 p-3 rounded-lg border border-gray-300" readonly>
+[17:00:12] User: Anil Singh Rajput | Action: Login (Success)
+[17:05:45] User: Anil Singh Rajput | Action: Access shared folder 'Projects/Def_R'
+[17:15:30] User: Anil Singh Rajput | Action: Download 2 files (Total 1.5MB)
+[17:30:10] User: Anil Singh Rajput | Action: Logoff
+                        </textarea>
+                        <div class="mt-4 flex flex-wrap gap-3">
+                            <button id="scenario-normal-btn" class="px-5 py-2 bg-green-600 text-white font-semibold rounded-full shadow-md hover:bg-green-700 transition duration-150">Load Normal Behavior</button>
+                            <button id="scenario-threat-btn" class="px-5 py-2 bg-red-600 text-white font-semibold rounded-full shadow-md hover:bg-red-700 transition duration-150">Load Insider Threat Scenario</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-xl shadow-lg border border-gray-200 flex flex-col justify-between">
+                        <div>
+                            <h4 class="text-xl font-semibold mb-4">UEBA Analysis (Module 3 & 4)</h4>
+                            <div class="mb-4">
+                                <p class="text-gray-500 text-sm">Calculated Risk Score:</p>
+                                <p id="risk-score" class="text-4xl font-extrabold text-green-600 transition duration-300">35</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">Alert Status:</p>
+                                <p id="alert-status" class="text-lg font-bold text-gray-700 transition duration-300">LOW (No Anomaly)</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-gray-100 rounded-lg">
+                            <p class="text-sm text-gray-600">Baseline for User 'Anil': Avg. 5 file downloads (max 5MB) per hour.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section id="team" class="py-16 bg-gray-100">
+            <div class="container mx-auto px-6 max-w-4xl">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-bold">Meet the Team: The UEBA Innovators</h3>
+                    <p class="mt-3 text-gray-600">The dedication and diverse skill sets driving this critical cybersecurity solution forward.</p>
+                </div>
+                
+                <div class="bg-card rounded-xl shadow-2xl overflow-hidden">
+                    <div class="grid grid-cols-2 bg-gray-900 text-white font-bold p-4 uppercase text-sm tracking-wider">
+                        <div>Member Role</div>
+                        <div>Member Name</div>
+                    </div>
+                    <div class="divide-y divide-gray-200">
+                        <div class="grid grid-cols-2 p-4 bg-blue-50 font-semibold">
+                            <div class="text-accent">LEADER</div>
+                            <div>Agastya Sharma</div>
+                        </div>
+                        <div class="grid grid-cols-2 p-4">
+                            <div class="text-gray-500">TEAM MEMBER</div>
+                            <div>Pralambika Soni</div>
+                        </div>
+                        <div class="grid grid-cols-2 p-4">
+                            <div class="text-gray-500">TEAM MEMBER</div>
+                            <div>Anil Singh Rajput</div>
+                        </div>
+                        <div class="grid grid-cols-2 p-4">
+                            <div class="text-gray-500">TEAM MEMBER</div>
+                            <div>Anushka Porwal</div>
+                        </div>
+                        <div class="grid grid-cols-2 p-4">
+                            <div class="text-gray-500">TEAM MEMBER</div>
+                            <div>Derick John</div>
+                        </div>
+                        <div class="grid grid-cols-2 p-4">
+                            <div class="text-gray-500">TEAM MEMBER</div>
+                            <div>Somi Fulre</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-6">
+        <div class="container mx-auto px-6 text-center text-sm">
+            <p>SIH Problem Statement ID: SIH25244. Solution Focus: Cybersecurity & Behavioural Analytics. Team: Agastya Sharma & Co.</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    
+    // --- CHART.JS ANOMALY VISUALIZATION LOGIC ---
+    const anomalyChartCtx = document.getElementById('anomalyChart').getContext('2d');
+    const normalData = [50, 55, 48, 52, 58, 49, 51, 54, 50, 53];
+    const threatData = [50, 55, 48, 52, 75, 88, 95, 92, 70, 60];
+    const labels = ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+    const anomalyThreshold = 70;
+    
+    let chartConfig = {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Activity Score (0-100)',
+                data: normalData,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    min: 30,
+                    max: 100,
+                    title: { display: true, text: 'Behavioral Risk Score' },
+                    ticks: { callback: function(value) { return value + (value >= anomalyThreshold ? ' 🚨' : ''); } }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: { 
+                    callbacks: {
+                        afterBody: function(context) {
+                            if (context[0].raw > anomalyThreshold) {
+                                return '\nANOMALY DETECTED! Threat Alert.';
+                            }
+                            return '';
+                        }
+                    }
+                },
+                annotation: {
+                    annotations: {
+                        line1: {
+                            type: 'line',
+                            yMin: anomalyThreshold,
+                            yMax: anomalyThreshold,
+                            borderColor: '#ef4444',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            label: {
+                                content: 'Anomaly Threshold',
+                                enabled: true,
+                                position: 'end',
+                                backgroundColor: '#ef4444',
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        plugins: [{
+            id: 'annotation',
+            afterDraw: (chart) => {}
+        }]
+    };
+    
+    const anomalyChart = new Chart(anomalyChartCtx, chartConfig);
+
+    document.getElementById('normal-btn').addEventListener('click', () => {
+        anomalyChart.data.datasets[0].data = normalData;
+        anomalyChart.data.datasets[0].borderColor = '#3b82f6';
+        anomalyChart.data.datasets[0].backgroundColor = 'rgba(59, 130, 246, 0.1)';
+        anomalyChart.update();
+    });
+
+    document.getElementById('threat-btn').addEventListener('click', () => {
+        anomalyChart.data.datasets[0].data = threatData;
+        anomalyChart.data.datasets[0].borderColor = '#ef4444';
+        anomalyChart.data.datasets[0].backgroundColor = 'rgba(239, 68, 68, 0.1)';
+        anomalyChart.update();
+    });
+
+    // --- SOLUTION MODULE INTERACTION LOGIC ---
+    const moduleDetails = {
+        collection: {
+            title: '1. Data Collection',
+            description: 'This module is responsible for ingesting all relevant activity data. Data is continuously streamed from various sources across the IT environment, including system logs, application activity, endpoints, servers, and network devices. This comprehensive collection is necessary to build a complete behavioral profile for every user and entity.'
+        },
+        normalization: {
+            title: '2. Data Normalization',
+            description: 'Raw logs arrive in countless formats (JSON, CSV, Syslog). Normalization converts this collected data into a common, standardized format (schema) that is easily digestible for the analytics engine. This step is crucial for efficient comparison and processing by the ML algorithms.'
+        },
+        analytics: {
+            title: '3. Data Analytics',
+            description: 'The core of UEBA. This module applies Machine Learning algorithms (clustering, time-series analysis) and sophisticated statistical models to the normalized data. It dynamically creates a baseline of "normal" behavior and continuously detects significant, statistical deviations from this baseline.'
+        },
+        alerting: {
+            title: '4. Anomaly Alerting',
+            description: 'Once the Analytics module detects a suspicious activity that surpasses the predefined risk threshold, the system generates an anomaly alert. This alert includes context, risk score, and the specific behavioral deviation, enabling security teams to perform rapid investigation and threat mitigation.'
+        }
+    };
+
+    const moduleCards = document.querySelectorAll('.module-card');
+    const detailTitle = document.getElementById('detail-title');
+    const detailDescription = document.getElementById('detail-description');
+
+    moduleCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const moduleId = card.id.replace('module-', '');
+            
+            moduleCards.forEach(c => {
+                c.classList.remove('active', 'border-accent');
+                c.classList.add('border-gray-200');
+            });
+
+            card.classList.add('active', 'border-accent');
+            card.classList.remove('border-gray-200');
+
+            detailTitle.textContent = moduleDetails[moduleId].title;
+            detailDescription.textContent = moduleDetails[moduleId].description;
+        });
+    });
+
+    // --- MANUAL RISK CALCULATOR LOGIC (NEW) ---
+    window.calculateRisk = function() {
+        const loginFrequency = parseInt(document.getElementById('loginFrequency').value) || 0;
+        const offHoursLogin = parseInt(document.getElementById('offHoursLogin').value) || 0;
+        const networkUploadGB = parseFloat(document.getElementById('networkUploadGB').value) || 0;
+        const dataAccessVolume = parseInt(document.getElementById('dataAccessVolume').value) || 0;
+        const locationDeviation = parseInt(document.getElementById('locationDeviation').value) || 0;
+        const memoryUsageDeviation = parseInt(document.getElementById('memoryUsageDeviation').value) || 0;
+
+        let riskScore = 10; // Base score
+        
+        // Weights based on severity of anomaly
+        
+        // 1. Login Frequency (Baseline > 10 is high)
+        if (loginFrequency > 10) riskScore += (loginFrequency - 10) * 1; 
+
+        // 2. Off-Hours Login (High impact, deviation from time baseline)
+        if (offHoursLogin === 1) riskScore += 30; 
+
+        // 3. Network Data Upload (Data Exfiltration Indicator, baseline ~0.5GB)
+        if (networkUploadGB > 2.0) riskScore += 35;
+        else if (networkUploadGB > 0.5) riskScore += 15;
+
+        // 4. Data Access Volume (Mass access, baseline ~50 files)
+        if (dataAccessVolume > 200) riskScore += 30;
+        else if (dataAccessVolume > 100) riskScore += 15;
+
+        // 5. Location Deviation (Impossible travel/compromised credentials)
+        if (locationDeviation === 3) riskScore += 50; // Continent Change (Extreme)
+        else if (locationDeviation === 2) riskScore += 30; // Country Change (High)
+        else if (locationDeviation === 1) riskScore += 10; // City Change (Medium)
+
+        // 6. Memory/CPU Usage (Cryptomining or heavy processing for export)
+        if (memoryUsageDeviation === 2) riskScore += 20; // Extreme
+        else if (memoryUsageDeviation === 1) riskScore += 10; // High
+
+        // Cap the score at 100 for display purposes
+        riskScore = Math.min(100, Math.round(riskScore));
+
+        // Update the display
+        const riskScoreEl = document.getElementById('calc-risk-score');
+        const alertStatusEl = document.getElementById('calc-alert-status');
+
+        let verdict = 'LOW';
+        let colorClass = 'text-green-400 bg-green-700';
+
+        if (riskScore > 75) {
+            verdict = 'CRITICAL ANOMALY';
+            colorClass = 'text-red-400 bg-red-700';
+        } else if (riskScore > 40) {
+            verdict = 'MEDIUM ANOMALY';
+            colorClass = 'text-yellow-400 bg-yellow-700';
+        }
+
+        riskScoreEl.textContent = riskScore;
+        riskScoreEl.className = `text-7xl font-extrabold mt-2 mb-6 transition duration-500 ${colorClass.split(' ')[0]}`;
+        
+        alertStatusEl.textContent = verdict;
+        alertStatusEl.className = `text-2xl font-bold p-3 rounded-lg transition duration-500 ${colorClass.split(' ')[1]}`;
+    }
+    
+    // Initial calculation on load for the new section
+    calculateRisk();
+
+
+    // --- LIVE DEMO PROTOTYPE LOGIC (Existing) ---
+    const logDisplay = document.getElementById('log-display');
+    const prototypeRiskScoreEl = document.getElementById('risk-score');
+    const prototypeAlertStatusEl = document.getElementById('alert-status');
+    const normalScenarioBtn = document.getElementById('scenario-normal-btn');
+    const threatScenarioBtn = document.getElementById('scenario-threat-btn');
+    
+    const normalLog = `[17:00:12] User: Anil Singh Rajput | Action: Login (Success)
+[17:05:45] User: Anil Singh Rajput | Action: Access shared folder 'Projects/Def_R'
+[17:15:30] User: Anil Singh Rajput | Action: Download 2 files (Total 1.5MB)
+[17:30:10] User: Anil Singh Rajput | Action: Logoff`;
+    const threatLog = `[17:00:12] User: Anil Singh Rajput | Action: Login (Success)
+[17:05:45] User: Anil Singh Rajput | Action: Access shared folder 'Projects/Def_R'
+[17:15:30] User: Anil Singh Rajput | Action: Download 4 files (Total 200MB)  <-- ANOMALY!
+[17:35:10] User: Anil Singh Rajput | Action: Access encrypted external storage
+[17:35:30] User: Anil Singh Rajput | Action: File transfer to external storage (190MB)`;
+
+    function updatePrototype(scenario) {
+        let score = 0;
+        let statusText = '';
+        let statusColor = '';
+        let logContent = '';
+
+        if (scenario === 'normal') {
+            logContent = normalLog;
+            score = 35 + Math.floor(Math.random() * 5); // Low Score
+            statusText = 'LOW (No Anomaly)';
+            statusColor = 'text-green-600';
+            normalScenarioBtn.classList.add('bg-green-700');
+            threatScenarioBtn.classList.remove('bg-red-700');
+        } else {
+            logContent = threatLog;
+            score = 85 + Math.floor(Math.random() * 10); // High Score
+            statusText = 'HIGH RISK ANOMALY DETECTED! (Data Exfil)';
+            statusColor = 'text-red-600';
+            normalScenarioBtn.classList.remove('bg-green-700');
+            threatScenarioBtn.classList.add('bg-red-700');
+        }
+
+        logDisplay.value = logContent;
+        prototypeRiskScoreEl.textContent = score;
+        prototypeRiskScoreEl.className = `text-4xl font-extrabold transition duration-300 ${score > 70 ? 'text-red-600' : 'text-green-600'}`;
+        prototypeAlertStatusEl.textContent = statusText;
+        prototypeAlertStatusEl.className = `text-lg font-bold transition duration-300 ${statusColor}`;
+    }
+
+    normalScenarioBtn.addEventListener('click', () => updatePrototype('normal'));
+    threatScenarioBtn.addEventListener('click', () => updatePrototype('threat'));
+
+    // Initialize with normal scenario
+    updatePrototype('normal');
+
+    // --- NAVIGATION LOGIC ---
+    const navLinks = document.querySelectorAll('nav a');
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = link.getAttribute('href');
+            document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+});
+</script>
+</body>
+</html>
